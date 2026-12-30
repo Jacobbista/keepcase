@@ -1,0 +1,23 @@
+# made by app/build.py
+/dist/
+/app/.cache/
+
+__pycache__/
+*.pyc
+.venv/
+
+# disc images and films used for tries
+*.iso
+*.mkv
+*.m2ts
+
+# editors and systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+.agents/
+
+# early drafts and saved proofs, only on the computer of the author
+/prototype/

@@ -1,0 +1,3 @@
+# plain text for Windows: the line endings stay as they are
+app/README.txt -text
+app/THIRD-PARTY.txt -text

@@ -1,0 +1,290 @@
+KEEPCASE: THIRD-PARTY NOTICES
+
+Keepcase is made by jacobbista (https://www.jacopobennati.com).
+Its own code is free software under the GNU General Public License, version 3 or later.
+Source: https://github.com/Jacobbista/keepcase
+Licence text: licenses/Keepcase.txt in the program folder, LICENSE in the source.
+The mark of jacobbista (app/assets/author.svg) is not under that licence: all rights reserved.
+If you publish a changed version, take it out.
+
+The program also contains the work of other people, listed here. Thank you to all of them.
+Paths are those of the installed program. Each part keeps its own licence.
+
+
+PROGRAMS AND LIBRARIES
+
+FFmpeg 9.1, "essentials" build for Windows
+  Authors   The FFmpeg developers. Built by Gyan Doshi.
+  Licence   GPL version 3 (licenses/ffmpeg-LICENSE.txt)
+  Links     https://ffmpeg.org
+            https://www.gyan.dev/ffmpeg/builds/
+  Use       Reads the films and converts video, sound and pictures. ffmpeg.exe and ffprobe.exe
+            are separate programs that Keepcase starts. They are not modified.
+  Source    See "Source code of FFmpeg" below.
+
+bdmvkit 1.0.0
+  Author    kajisho5
+  Licence   LGPL version 3 or later (app/lib/bdmvkit-1.0.0.dist-info/licenses)
+  Link      https://github.com/kajisho5/bdmvkit
+  Use       Writes the Blu-ray structure, the menus and the subtitles. The files are not modified.
+            Keepcase replaces two of its parts while it runs (see app/author.py).
+  Source    The program contains it as readable Python source. You can change or replace it
+            in app/lib. Also at https://pypi.org/project/bdmvkit/1.0.0/
+
+udfkit 1.0.0
+  Author    Copyright 2026 kajisho5
+  Licence   Apache License 2.0 (app/lib/udfkit-1.0.0.dist-info/licenses, with its NOTICE)
+  Link      https://github.com/kajisho5/udfkit
+  Use       Writes the disc image. Not modified.
+  Notice    This product was first written as part of oncemore
+            (https://github.com/kajisho5/oncemore), a DVD and Blu-ray authoring app.
+  Source    In app/lib, and at https://pypi.org/project/udfkit/1.0.0/
+
+Pillow 13.0.0
+  Authors   Secret Labs AB, Fredrik Lundh, Jeffrey 'Alex' Clark and contributors
+  Licence   MIT-CMU (app/lib/pillow-13.0.0.dist-info/licenses/LICENSE)
+  Link      https://python-pillow.org
+  Use       Draws the menus and the small pictures. Not modified.
+  Contains  brotli, FreeType, HarfBuzz, Little CMS, libavif, libjpeg-turbo, libpng, libwebp,
+            OpenJPEG, libtiff, xz and zlib-ng. Their licences are in the same LICENSE file.
+  Source    https://github.com/python-pillow/Pillow/releases/tag/13.0.0
+
+Python 3.13.17, embeddable package for Windows
+  Authors   Python Software Foundation and contributors
+  Licence   Python Software Foundation License 2 (licenses/python.txt)
+  Link      https://www.python.org
+  Use       Runs Keepcase. The only change is the list of folders it may load code from.
+  Contains  OpenSSL 3 (Apache License 2.0, https://www.openssl.org), libffi, bzip2 and Microsoft's
+            runtime files, which have their own terms in licenses/python.txt.
+  Source    https://www.python.org/ftp/python/3.13.17/
+
+Zig 0.17.1 and mingw-w64
+  Authors   Zig contributors. The mingw-w64 project.
+  Licence   MIT for Zig, Zope Public License 2.1 for mingw-w64 (texts at the end of this file)
+  Links     https://ziglang.org
+            https://github.com/mingw-w64/mingw-w64
+  Use       Zig compiles Keepcase.exe and is not included. A small part of the mingw-w64 and Zig
+            runtime ends up inside Keepcase.exe.
+
+Inno Setup 6
+  Authors   Jordan Russell, Martijn Laan
+  Licence   Inno Setup License, https://jrsoftware.org/files/is/license.txt
+  Link      https://jrsoftware.org
+  Use       Makes the installer. The installer and the uninstaller contain part of it.
+            The zip does not.
+  Source    https://github.com/jrsoftware/issrc
+
+
+SOURCE CODE OF FFMPEG
+
+FFmpeg itself is this exact version:
+  https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+  https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+The build options and the versions of most libraries inside it are in licenses/ffmpeg-README.txt.
+Where those libraries come from:
+
+  AMF headers     https://github.com/GPUOpen-LibrariesAndSDKs/AMF
+  aom             https://aomedia.googlesource.com/aom
+  AviSynth+       https://github.com/AviSynth/AviSynthPlus
+  bzip2           https://sourceware.org/bzip2/
+  cairo           https://gitlab.freedesktop.org/cairo/cairo
+  curl            https://github.com/curl/curl
+  ffnvcodec       https://github.com/FFmpeg/nv-codec-headers
+  fontconfig      https://gitlab.freedesktop.org/fontconfig/fontconfig
+  FreeType        https://gitlab.freedesktop.org/freetype/freetype
+  FriBidi         https://github.com/fribidi/fribidi
+  game-music-emu  https://github.com/libgme/game-music-emu
+  GMP             https://gmplib.org
+  GnuTLS          https://www.gnutls.org
+  gsm             https://www.quut.com/gsm/
+  HarfBuzz        https://github.com/harfbuzz/harfbuzz
+  LAME            https://lame.sourceforge.io
+  libass          https://github.com/libass/libass
+  libiconv        https://www.gnu.org/software/libiconv/
+  libssh          https://www.libssh.org
+  libva           https://github.com/intel/libva
+  libvpl          https://github.com/intel/libvpl
+  libvpx          https://chromium.googlesource.com/webm/libvpx
+  libwebp         https://chromium.googlesource.com/webm/libwebp
+  libxml2         https://gitlab.gnome.org/GNOME/libxml2
+  OpenAL Soft     https://github.com/kcat/openal-soft
+  opencore-amr    https://sourceforge.net/projects/opencore-amr/
+  OpenJPEG        https://github.com/uclouvain/openjpeg
+  OpenMPT         https://github.com/OpenMPT/openmpt
+  Opus            https://gitlab.xiph.org/xiph/opus
+  Rubber Band     https://github.com/breakfastquay/rubberband
+  SDL             https://github.com/libsdl-org/SDL
+  Speex           https://gitlab.xiph.org/xiph/speex
+  SRT             https://github.com/Haivision/srt
+  Theora          https://gitlab.xiph.org/xiph/theora
+  VapourSynth     https://github.com/vapoursynth/vapoursynth
+  vid.stab        https://github.com/georgmartius/vid.stab
+  VMAF            https://github.com/Netflix/vmaf
+  vo-amrwbenc     https://github.com/mstorsjo/vo-amrwbenc
+  Vorbis          https://gitlab.xiph.org/xiph/vorbis
+  x264            https://code.videolan.org/videolan/x264
+  x265            https://bitbucket.org/multicoreware/x265_git
+  Xvid            https://labs.xvid.com/source/
+  xz              https://tukaani.org/xz/
+  ZeroMQ          https://github.com/zeromq/libzmq
+  zimg            https://github.com/sekrit-twc/zimg
+  zlib            https://zlib.net
+
+
+FONTS
+
+Used in the menus and in the program's window. Unmodified copies from Google Fonts
+(https://github.com/google/fonts). Each licence is beside its font in app/assets/fonts.
+
+SIL Open Font License 1.1:
+  Archivo
+    The Archivo Project Authors (Omnibus-Type)
+    https://github.com/Omnibus-Type/Archivo
+  Bebas Neue
+    Dharma Type (Ryoichi Tsunekawa)
+    https://github.com/dharmatype/Bebas-Neue
+  Cinzel
+    The Cinzel Project Authors (Natanael Gama)
+    https://github.com/NDISCOVER/Cinzel
+  Creepster
+    Font Diner, Inc
+    https://github.com/google/fonts/tree/main/ofl/creepster
+  Gelasio
+    The Gelasio Project Authors (Eben Sorkin)
+    https://github.com/SorkinType/Gelasio
+  Inter
+    The Inter Project Authors (Rasmus Andersson)
+    https://github.com/rsms/inter
+  Limelight
+    Sorkin Type Co (Nicole Fally)
+    https://github.com/google/fonts/tree/main/ofl/limelight
+  Monoton
+    Vernon Adams
+    https://github.com/google/fonts/tree/main/ofl/monoton
+  Orbitron
+    The Orbitron Project Authors (Matt McInerney)
+    https://github.com/theleagueof/orbitron
+  Pacifico
+    The Pacifico Project Authors (Vernon Adams)
+    https://github.com/googlefonts/Pacifico
+  Playfair Display
+    The Playfair Display Project Authors (Claus Eggers Sørensen)
+    https://github.com/clauseggers/Playfair-Display
+  Rye
+    Sorkin Type Co (Nicole Fally)
+    https://github.com/google/fonts/tree/main/ofl/rye
+  VT323
+    The VT323 Project Authors (Peter Hull)
+    https://github.com/google/fonts/tree/main/ofl/vt323
+
+Apache License 2.0:
+  Special Elite
+    Astigmatic (Brian J. Bonislawsky)
+    https://github.com/google/fonts/tree/main/apache/specialelite
+
+
+MUSIC
+
+Short parts of three recordings by Musopen (https://musopen.org), offered as menu music.
+They were cut, levelled, faded in and out, and saved as MP3.
+
+Frédéric Chopin, Nocturne op. 9 no. 2 (piano.mp3)
+  Performer  Not named at the source
+  Licence    CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+  Source     https://archive.org/details/musopen-chopin
+
+Edvard Grieg, Morning Mood from Peer Gynt Suite no. 1 (orch.mp3)
+  Performer  Musopen Symphony, as Musopen calls it. The file's own tags say
+             Czech National Symphony Orchestra
+  Status     Marked as public domain, https://creativecommons.org/publicdomain/mark/1.0/
+  Source     https://archive.org/details/MusopenCollectionAsFlac
+  Stated at  https://musopen.org/music/777-peer-gynt-suite-no-1-op-46/
+             (seen on 30 December 2026)
+
+Alexander Borodin, Nocturne from String Quartet no. 2 (arch.mp3)
+  Performer  Musopen String Quartet
+  Status     Marked as public domain, https://creativecommons.org/publicdomain/mark/1.0/
+  Source     https://archive.org/details/MusopenCollectionAsFlac
+  Stated at  https://musopen.org/music/690-string-quartet-no-2-in-d-major/
+             (seen on 30 December 2026)
+
+
+MOVING BACKGROUNDS
+
+The five clips in app/assets/atm (soft lights, film reel, smoke, rain, snow) were drawn by code
+written for Keepcase. They contain no footage or pictures by others.
+
+
+------------------------------------------------------------------------------
+mingw-w64 runtime
+------------------------------------------------------------------------------
+
+With exception of certain parts that are prominently marked as being
+in the Public Domain, BSD, or LGPL this Software is provided under the
+Zope Public License (ZPL) Version 2.1.
+
+Copyright (c) 2009 - 2013 by the mingw-w64 project
+
+See the AUTHORS file for the list of contributors to the mingw-w64 project.
+
+This license has been certified as open source. It has also been designated
+as GPL compatible by the Free Software Foundation (FSF).
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+   1. Redistributions in source code must retain the accompanying copyright
+      notice, this list of conditions, and the following disclaimer.
+   2. Redistributions in binary form must reproduce the accompanying
+      copyright notice, this list of conditions, and the following disclaimer
+      in the documentation and/or other materials provided with the
+      distribution.
+   3. Names of the copyright holders must not be used to endorse or promote
+      products derived from this software without prior written permission
+      from the copyright holders.
+   4. The right to distribute this software or to use it for any purpose does
+      not give you the right to use Servicemarks (sm) or Trademarks (tm) of
+      the copyright holders.  Use of them is covered by separate agreement
+      with the copyright holders.
+   5. If any files are modified, you must cause the modified files to carry
+      prominent notices stating that you changed the files and the date of
+      any change.
+
+Disclaimer
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS ``AS IS'' AND ANY EXPRESSED
+OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
+EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, 
+OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+Zig
+------------------------------------------------------------------------------
+
+The MIT License (Expat)
+
+Copyright (c) Zig contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
