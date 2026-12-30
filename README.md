@@ -27,7 +27,7 @@ The program is not signed, so Windows may show a warning: choose **More info**, 
 
 > [!NOTE]
 > Keepcase is in beta. Use a rewritable disc (BD-RE) and **Quick test** the first time: it burns only 5 minutes.
-> Quick test discs have played on a real player. A full-length film has not been tried yet. TV series, DVD, 4K and copy-protected discs are not supported.
+> A quick test disc (25 GB BD-RE, ASUS SBW-06D5H-U burner) has played on a PlayStation 5. A full-length film has not been tried yet. TV series, DVD, 4K and copy-protected discs are not supported.
 
 ## Build
 

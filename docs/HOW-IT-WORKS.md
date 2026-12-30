@@ -70,7 +70,7 @@ In `app/tests` there are tools to use by hand:
 
 ## Limits and what is missing
 
-- Quick test discs (5 minutes) have played on one real player. A full-length film has not been tried yet.
+- A quick test disc (5 minutes), written on a 25 GB BD-RE with an ASUS SBW-06D5H-U, has played on a PlayStation 5. No other player has been tried. A full-length film has not been tried yet.
 - TV series, several discs, DVD and 4K are not supported.
 - Films are fitted to 25 GB, even when the disc is larger.
 - Music, animation and moving backgrounds are only on the main menu page. The other pages are still and silent.
