@@ -70,7 +70,7 @@ In `app/tests` there are tools to use by hand:
 
 ## Limits and what is missing
 
-- Not confirmed yet: playback on a TV player. The disc check and the time estimates have changed since the one real burn, and have not been tried again on real hardware.
+- Quick test discs (5 minutes) have played on one real player. A full-length film has not been tried yet.
 - TV series, several discs, DVD and 4K are not supported.
 - Films are fitted to 25 GB, even when the disc is larger.
 - Music, animation and moving backgrounds are only on the main menu page. The other pages are still and silent.

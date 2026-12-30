@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  A simple, intuitive alternative for making Blu-ray discs on Windows. Free and open source.
+  The easy way to make a Blu-ray with a menu on Windows. Free and open source.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@ The program is not signed, so Windows may show a warning: choose **More info**, 
 
 > [!NOTE]
 > Keepcase is in beta. Use a rewritable disc (BD-RE) and **Quick test** the first time: it burns only 5 minutes.
-> Playback on a TV player is not confirmed yet. TV series, DVD, 4K and copy-protected discs are not supported.
+> Quick test discs have played on a real player. A full-length film has not been tried yet. TV series, DVD, 4K and copy-protected discs are not supported.
 
 ## Build
 
