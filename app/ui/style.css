@@ -1688,6 +1688,19 @@ button.name:focus-visible {
 .maker div {
   display: grid;
 }
+.built {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 28px;
+  margin: 12px 0 18px;
+}
+.built dt {
+  font-weight: 600;
+}
+.built dd {
+  margin: 0;
+  color: var(--soft);
+}
 .maker b {
   font-size: 21px;
 }

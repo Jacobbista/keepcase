@@ -24,6 +24,7 @@ LINKS = {"author": "https://www.jacopobennati.com", "code": "https://github.com/
          "github": "https://github.com/Jacobbista",
          "download": "https://github.com/Jacobbista/keepcase/releases/latest"}
 HERE = Path(__file__).resolve().parent
+LINKS["licences"] = (HERE / "THIRD-PARTY.txt").as_uri()
 sys.path[:0] = [str(HERE), str(HERE / "lib"), str(HERE / ".cache" / "lib")]
 
 import author                                       # noqa: E402

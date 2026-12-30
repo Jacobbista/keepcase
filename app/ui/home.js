@@ -24,7 +24,7 @@ function project1(p) {
 function aboutPage() {
   const m = t(),
     to = (k, l) => `<button class="btn" data-a="to-${k}">${l}</button>`;
-  return `<div class="hall wrap about"><h1 tabindex="-1">${NAME}</h1><p class="soft">${m.version(esc(S.version))}${S.news?.asked ? `. ${S.news.offline ? m.news.offline : S.news.version ? m.news.there(S.news.version) : m.news.none}` : ""}</p><p>${m.aboutP}</p><div class="maker"><img alt="" src="${u("/author.svg")}"><div><span class="soft">${m.by}</span><b>jacobbista</b></div></div><div class="acts">${to("author", m.site)}${to("github", "GitHub")}${to("code", m.code)}<button class="btn" data-a="news">${m.news.look}</button></div><p class="soft">${m.thanks}</p></div>`;
+  return `<div class="hall wrap about"><h1 tabindex="-1">${NAME}</h1><p class="soft">${m.version(esc(S.version))}${S.news?.asked ? `. ${S.news.offline ? m.news.offline : S.news.version ? m.news.there(S.news.version) : m.news.none}` : ""}</p><p>${m.aboutP}</p><div class="maker"><img alt="" src="${u("/author.svg")}"><div><span class="soft">${m.by}</span><b>jacobbista</b></div></div><div class="acts">${to("author", m.site)}${to("github", "GitHub")}${to("code", m.code)}<button class="btn" data-a="news">${m.news.look}</button></div><p class="soft">${m.thanks}</p><h2>${m.builtH}</h2><dl class="built">${m.built.map(([name, use]) => `<dt>${name}</dt><dd>${use}</dd>`).join("")}</dl>${to("licences", m.licences)}</div>`;
 }
 // A newer version: told once, downloaded when asked, in place after a restart.
 function newsBox() {

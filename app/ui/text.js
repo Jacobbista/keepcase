@@ -40,6 +40,15 @@ const T = {
     site: "Website",
     code: "Source code on GitHub",
     thanks: "Thanks to Prismo, the first to test it on a real burner.",
+    builtH: "Built with",
+    built: [
+      ["FFmpeg", "Video and sound"],
+      ["bdmvkit and udfkit, by kajisho5", "Blu-ray structure and disc image"],
+      ["Pillow", "Drawing the menus"],
+      ["Musopen", "Music recordings"],
+      ["Google Fonts", "Typefaces"],
+    ],
+    licences: "Authors and licences",
     version: (x) => `Version ${x}`,
 
     counting: "checking the lines…",
@@ -325,6 +334,15 @@ const T = {
     site: "Sito",
     code: "Codice sorgente su GitHub",
     thanks: "Grazie a Prismo, il primo a provarlo su un masterizzatore vero.",
+    builtH: "Realizzato con",
+    built: [
+      ["FFmpeg", "Video e audio"],
+      ["bdmvkit e udfkit, di kajisho5", "Struttura del Blu-ray e immagine disco"],
+      ["Pillow", "Disegno dei menu"],
+      ["Musopen", "Registrazioni musicali"],
+      ["Google Fonts", "Caratteri"],
+    ],
+    licences: "Autori e licenze",
     version: (x) => `Versione ${x}`,
 
     counting: "controllo le battute…",
