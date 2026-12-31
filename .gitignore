@@ -9,6 +9,7 @@ __pycache__/
 # disc images and films used for tries
 *.iso
 *.mkv
+!/app/assets/sample.mkv
 *.m2ts
 
 # editors and systems
