@@ -44,6 +44,10 @@ const S = {
   tab: 0,
   // "lang" and "about" are pages too; true is the first page, false a project or a disc image
   home: true,
+  small: [],
+  disc: null, // the image saved from this project
+  stopping: false,
+  from: "", // the button of the first page that is loading
   projects: null,
   image: null,
   pid: "",
@@ -90,14 +94,15 @@ const S = {
   drive: "",
   test: false,
   hold: "",
-  leaving: "",
   news: null,
+  looking: false,
   job: { stage: "idle" },
   undo: null,
   fresh: "",
   load: "",
   error: null,
 };
+const LANGS = Object.keys(T);
 const t = () => T[S.lang],
   $ = (q, e = document) => e.querySelector(q),
   $$ = (q, e = document) => [...e.querySelectorAll(q)],
@@ -188,9 +193,9 @@ function project() {
 const sig = () => JSON.stringify({ ...project(), room: 0 }),
   written = () => S.job.stage == "done" && S.film && sig() == S.mark;
 let later;
-const soon = (ms = 300) => {
+const soon = (ms = 40) => {
   clearTimeout(later);
-  later = setTimeout(refresh, ms);
+  later = setTimeout(() => refresh(true), ms);
 };
 let planned = 0;
 async function plan() {

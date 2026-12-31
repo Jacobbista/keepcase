@@ -24,7 +24,6 @@ LINKS = {"author": "https://www.jacopobennati.com", "code": "https://github.com/
          "github": "https://github.com/Jacobbista",
          "download": "https://github.com/Jacobbista/keepcase/releases/latest"}
 HERE = Path(__file__).resolve().parent
-LINKS["licences"] = (HERE / "THIRD-PARTY.txt").as_uri()
 sys.path[:0] = [str(HERE), str(HERE / "lib"), str(HERE / ".cache" / "lib")]
 
 import author                                       # noqa: E402
@@ -86,7 +85,9 @@ def scenery(proj):
     def make():
         parts = (0.1, 0.5, 0.9) if proj.bg["kind"] == "scene" or proj.bg.get("video") else (0.3,)
         images = list(POOL.map(lambda p: media.still(proj.bg, proj.film, menus.W, menus.H, p), parts))
-        return images[len(images) // 2], menus.palette(images)
+        back = images[len(images) // 2]
+        back.small, back.seen = back.resize((400, 225)), picture(back.resize((1280, 720)), "JPEG")
+        return back, menus.palette(images)
     return stills.get(proj.bg_key(), make)
 
 
@@ -135,6 +136,11 @@ def ask_add(q):
     return add_file(OFFERED[q["chosen"]], q["kind"])
 
 
+def ask_sample(_):
+    """The short film that comes with the program, to try it with."""
+    return add_file(str(HERE / "assets" / "sample.mkv"), "film")
+
+
 def ask_find(q):
     """A dropped film: used where it is, when it can be found."""
     known = {str(Path(p).parent) for p in OFFERED.values()}
@@ -169,7 +175,7 @@ def tell_tracks(entry):
     entry["out"].update(
         subs=[{k: s.get(k) for k in ("lang", "how", "name", "lines", "end", "state")} for s in entry["subs"]],
         names={lang: {f"{x}{k}": name for x, tracks in (("a", entry["info"]["audios"]), ("s", entry["subs"]))
-                      for k, name in enumerate(menus.track_names(tracks, lang))} for lang in ("it", "en")})
+                      for k, name in enumerate(menus.track_names(tracks, lang))} for lang in menus.TEXT})
 
 
 def ask_subs(q):
@@ -210,22 +216,22 @@ def add_file(path, kind):
 
 
 def ask_menu(q):
+    """The first page in one style, in the parts that the screen moves on their own."""
     proj = author.Project(q, FILES)
     back, look = scenery(proj)
     tpl = proj.menu["tpl"]
     page = pages_of(proj, True)[0]
-    small = []
-    for n in range(menus.STYLES):
-        one = page if n == tpl else pages_of(proj, True, n)[0]
-        im = back.convert("RGBA")
-        im.alpha_composite(one.image)
-        im.alpha_composite(one.buttons[0].selected, (one.buttons[0].x, one.buttons[0].y))
-        small.append(picture(im.convert("RGB").resize((400, 225)), "JPEG"))
+    b, k = page.buttons[0], 400 / menus.W
+    small = back.small.convert("RGBA")
+    small.alpha_composite(page.image.resize((400, 225), reducing_gap=2))
+    small.alpha_composite(b.selected.resize([max(1, round(v * k)) for v in b.selected.size]), (round(b.x * k), round(b.y * k)))
     own = proj.menu["color"]
-    return {"small": small, "still": picture(back.resize((1280, 720)), "JPEG"),
-            "over": [picture(page.layers[0].resize((1280, 720))), picture(page.layers[1]), picture(page.layers[3].resize((1280, 720)))],
-            "head": [*page.layers[2], *page.layers[1].size], **on_screen(page),
-            "first": picture(page.buttons[0].selected),
+
+    def screen(im):
+        return picture(im.resize((1280, 720), menus.Image.BILINEAR))
+    return {"small": picture(small.convert("RGB"), "JPEG"), "still": back.seen,
+            "over": [screen(page.layers[0]), picture(page.layers[1]), screen(page.layers[3])],
+            "head": [*page.layers[2], *page.layers[1].size], **on_screen(page), "first": picture(b.selected),
             "colours": [menus.hexed(menus.fit(menus.unhex(c), tpl, look)) for c in look["pal"]],
             "own": own and menus.hexed(menus.fit(menus.unhex(own), tpl, look))}
 
@@ -266,9 +272,10 @@ def ask_sound(q):
     return {"sound": "/seen/" + name, "quiet": bool(level) and level[0] < -48}
 
 
-def ask_pace(q):
+def ask_pace(ask):
+    q = ask["project"]
     proj = author.Project(q, FILES)
-    if JOB.made == made_key(q, proj) and JOB.iso.exists():
+    if JOB.made == made_key(q, proj) and JOB.iso.exists() or ready_disc(ask, q.get("room") or float("inf")):
         return {"seconds": 0}                       # (already converted: only the writing is left)
     with JOB.lock:
         if JOB.busy():
@@ -292,10 +299,65 @@ def ask_keep(q):
     at = project_file(q["id"])
     CURRENT = {"id": q["id"], "state": q["state"], "changed": time.time(),
                "files": {k: {"path": f["path"], "kind": f["kind"]} for k, f in FILES.items() if k in str(q["state"])}}
-    save(at, CURRENT)
+    keep_disc(q["id"], (load(at) or {}).get("disc"))
     if not at.with_suffix(".jpg").exists() and q["state"]["film"] in FILES:
         POOL.submit(cover, FILES[q["state"]["film"]], at.with_suffix(".jpg"))
     return {}
+
+
+# --- the disc image saved for a project: where it is, and whether it is still that one
+
+def keep_disc(ident, disc):
+    """Writes the open project down, with its disc image."""
+    if CURRENT and CURRENT["id"] == ident:
+        CURRENT["disc"] = disc
+        save(project_file(ident), CURRENT)
+
+
+def print_of(path):
+    """A file's size and three pieces of it: enough to know it again after it was moved."""
+    size, found = path.stat().st_size, hashlib.sha1()
+    with open(path, "rb") as f:
+        for at in (0, size // 2, max(0, size - 2 ** 20)):
+            f.seek(at)
+            found.update(f.read(2 ** 20))
+    return [size, found.hexdigest()]
+
+
+def disc_of(q):
+    """The project's disc image when it is where it was and still what the project says, or None."""
+    disc = CURRENT and CURRENT["id"] == q.get("id") and CURRENT.get("disc")
+    if not disc:
+        return None
+    try:
+        whole = print_of(Path(disc["path"])) == disc["print"]
+    except OSError:
+        whole = False
+    proj = author.Project({**q["project"], "room": None}, FILES)
+    return {**disc, "here": whole, "same": disc["made"] == made_key(q["project"], proj)}
+
+
+def ask_disc(q):
+    """What became of the disc image. `chosen`: the person shows where it is now. `show`: opens its folder."""
+    disc = disc_of(q)
+    if disc and q.get("chosen"):
+        path = Path(OFFERED[q["chosen"]])
+        if print_of(path) != disc["print"]:
+            raise media.MediaError("not_same")
+        keep_disc(q["id"], {k: str(path) if k == "path" else disc[k] for k in ("path", "print", "made", "test")})
+        disc = disc_of(q)
+    if disc and q.get("show"):
+        windows.show(disc["path"])
+    if not disc:
+        return {"none": True}
+    path = Path(disc["path"])
+    return {"name": path.name, "folder": str(path.parent), "size": disc["print"][0], "test": disc["test"], "here": disc["here"], "same": disc["same"]}
+
+
+def ready_disc(q, room):
+    """The path of the saved image, when burning it saves the conversion."""
+    disc = disc_of(q)
+    return Path(disc["path"]) if disc and disc["here"] and disc["same"] and disc["print"][0] <= room else None
 
 
 def cover(film, to):
@@ -356,15 +418,18 @@ def ask_leave(_):
 
 
 def ask_prefs(q):
-    if q.get("lang") in ("en", "it"):
+    if q.get("lang") in menus.TEXT:
         PREFS["lang"] = q["lang"]
         save("prefs.json", PREFS)
     return {**PREFS, "version": VERSION}
 
 
 def ask_visit(q):
-    """Opens one of the program's own links in the person's browser."""
-    webbrowser.open(LINKS[q["to"]])
+    """Opens one of the program's own links, or one of the notices', in the person's browser."""
+    url = q.get("url") or LINKS[q["to"]]
+    if url not in LINKS.values() and url not in re.findall(r"https://[^\s,)]+[^\s,).]", (HERE / "THIRD-PARTY.txt").read_text(encoding="utf-8")):
+        raise media.MediaError("other", "not a link of this program")
+    webbrowser.open(url)
     return {}
 
 
@@ -507,6 +572,9 @@ class Job:
                 check_disc(found, proj.plan()[1])
                 if not same_disc(found, q.get("sure") or {}):       # nothing is written on a disc that was not confirmed
                     raise media.MediaError("changed")
+                saved = ready_disc(q, room_of(found))
+                if saved:                           # converted before, and saved: only the writing is left
+                    self.iso, self.made = saved, made_key(q["project"], proj)
             for x in LATEST.values():               # nothing else competes with the conversion
                 if x.run:
                     x.run.cancel()
@@ -515,7 +583,7 @@ class Job:
                         not target and self.made == made_key(q["project"], proj) and self.iso.exists())
             self.slept = False
             self.run, self.state = media.Runner(), {"stage": next(iter(self.guess)), "at": 0, "mode": q["mode"], "share": self.shares()}
-            threading.Thread(target=self.work, args=(proj, q["project"], target, drive), daemon=True).start()
+            threading.Thread(target=self.work, args=(proj, q["project"], target, drive, q.get("id")), daemon=True).start()
             return {"job": self.state}
 
     def start_image(self, q):
@@ -577,7 +645,7 @@ class Job:
     def took(self, stage):
         return max(1, time.monotonic() - self.began.get(stage, time.monotonic()))
 
-    def work(self, proj, choices, target, drive):
+    def work(self, proj, choices, target, drive, ident=None):
         windows.stay_awake(True)
         try:
             key = proj and made_key(choices, proj)
@@ -585,15 +653,18 @@ class Job:
                 space = WORK / "job"
                 shutil.rmtree(space, ignore_errors=True)
                 space.mkdir(parents=True)
-                iso = target or space / "disc.iso"
+                # (a file saved for the person has its name only once it is whole)
+                iso = target.with_name(target.name + ".part") if target else space / "disc.iso"
                 self.made, self.conversion = None, time.monotonic()
                 author.build(self.run, proj, pages_of(proj), iso, space, self.say)
                 self.measure(proj, choices, self.conversion, iso)
                 if target:
+                    iso.replace(target)
                     shutil.rmtree(space, ignore_errors=True)
                 else:
                     self.iso, self.made = iso, key
             if target:
+                keep_disc(ident, {"path": str(target), "print": print_of(target), "made": key, "test": proj.test})
                 self.state = {"stage": "done", "mode": "iso", "path": str(target)}
                 return
             self.run.check()
@@ -616,6 +687,8 @@ class Job:
                           "image": self.state.get("image")}
         finally:
             windows.stay_awake(False)
+            if target:
+                target.with_name(target.name + ".part").unlink(missing_ok=True)
 
     def still_there(self, drive):
         """The conversion may take hours: the disc must still be the one that was confirmed."""
@@ -710,10 +783,10 @@ def ask_cancel(_):
     return {}
 
 
-ASKS = {"pick": ask_pick, "add": ask_add, "find": ask_find, "menu": ask_menu, "pages": ask_pages, "plan": ask_plan, "back": ask_back, "sound": ask_sound, "pace": ask_pace,
+ASKS = {"pick": ask_pick, "add": ask_add, "find": ask_find, "sample": ask_sample, "menu": ask_menu, "pages": ask_pages, "plan": ask_plan, "back": ask_back, "sound": ask_sound, "pace": ask_pace,
         "drives": ask_drives, "start": JOB.start,
         "cancel": ask_cancel, "again": lambda q: JOB.again(q["drive"]), "state": lambda _: {**JOB.state, "left": JOB.left() if JOB.busy() else None},
-        "keep": ask_keep, "subs": ask_subs, "kept": ask_kept, "settle": ask_settle, "projects": ask_projects, "forget": ask_forget,
+        "keep": ask_keep, "subs": ask_subs, "kept": ask_kept, "settle": ask_settle, "projects": ask_projects, "disc": ask_disc, "forget": ask_forget,
         "leave": ask_leave, "prefs": ask_prefs, "visit": ask_visit, "image": ask_image, "update": ask_update}
 seen = [time.monotonic(), False]                    # when the window last spoke; whether it said it closes
 
@@ -827,6 +900,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.file(WORK / "seen" / Path(parts[1]).name)
             if parts[0] == "project":
                 return self.file(project_file(parts[1], ".jpg"))
+            if parts == ["notices"]:
+                return self.send((HERE / "THIRD-PARTY.txt").read_bytes(), "text/plain; charset=utf-8")
             if parts == ["author.svg"]:
                 return self.file(HERE / "assets" / "author.svg")
             if parts[0] == "own":

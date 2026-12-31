@@ -88,6 +88,11 @@ async function dropped(kind, f, beside = []) {
   phase("read");
   return ask("add", { chosen: r.chosen, kind });
 }
+// (the subtitles kept first when there are too many: English and the person's own)
+const wanted = (x) =>
+  x.lang == "eng" ||
+  { it: ["ita"], es: ["spa"], fr: ["fre", "fra"], de: ["ger", "deu"], pt: ["por"] }[S.lang]?.includes(x.lang) ||
+  false;
 async function film(get) {
   S.error = null;
   S.undo = null;
@@ -100,7 +105,7 @@ async function film(get) {
       const cap = Math.floor(MAX / Math.max(1, A.length)) - 1;
       if (U.length > cap)
         U = [...U]
-          .sort((a, b) => /^(ita|eng)/.test(f.subs[b].lang) - /^(ita|eng)/.test(f.subs[a].lang) || a - b)
+          .sort((a, b) => wanted(f.subs[b]) - wanted(f.subs[a]) || a - b)
           .slice(0, cap)
           .sort((a, b) => a - b);
       Object.assign(S, {
@@ -119,6 +124,8 @@ async function film(get) {
         plan: null,
         fresh: "film",
         menu: null,
+        small: [],
+        disc: null,
         col: 0,
         cust: null,
       });

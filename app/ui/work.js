@@ -1,5 +1,6 @@
 // Burning: the drives and the long work.
-// The long work
+// The long work. Once the disc is being written it is too late to stop.
+const writingNow = () => ["burn", "check"].includes(S.job.stage);
 let wake;
 async function watch() {
   let was = busy();
@@ -20,7 +21,10 @@ async function watch() {
     const live = !["idle", "done", "failed", "cancelled"].includes(j.stage);
     was = was || busy();
     if (live || busy()) S.job = j;
+    if (j.stage == "done" && j.mode == "iso" && was) lookDisc();
     const b = busy();
+    if (S.stopping && (!b || writingNow())) S.stopping = false;
+    if (!b || writingNow()) $("dialog.sure")?.close("");
     if (b != was) {
       was = b;
       if (S.step == 3) {
@@ -94,6 +98,7 @@ const redraw = () => {
   if (k) $(k)?.focus({ preventScroll: true });
 };
 async function pace() {
+  lookDisc();
   if (S.image) {
     S.pace = 0;
     return redraw();
@@ -101,7 +106,7 @@ async function pace() {
   const k = S.test;
   S.pace = null;
   try {
-    const r = await ask("pace", project());
+    const r = await ask("pace", { id: S.pid, project: project() });
     if (r.old || k != S.test) return;
     S.pace = r.seconds;
   } catch {
@@ -117,6 +122,7 @@ async function start(mode) {
   draw();
   try {
     const r = await ask("start", {
+      id: S.pid,
       project: S.film && project(),
       image: S.image,
       mode,

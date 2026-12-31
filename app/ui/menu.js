@@ -1,29 +1,72 @@
 // The menu on the screen, and the colour dropper.
-// The menu, drawn by the program with the same code that draws the disc's.
+// The menu, drawn by the program with the same code that draws the disc's. The chosen style first, then the others, so
+// that they are ready when they are chosen.
 let turn = 0,
+  shown = 0,
   seeing = "",
-  hearing = "";
-async function refresh() {
+  hearing = "",
+  running = null;
+const MADE = new Map(),
+  pause0 = (ms) => new Promise((ok) => setTimeout(ok, ms));
+function made(p, tpl) {
+  const { music, room, test, animation, ...seen } = p,
+    key = JSON.stringify({ ...seen, tpl });
+  if (!MADE.has(key)) {
+    const one = ask("menu", { ...p, tpl }).then(async (m) => {
+      m.kept = [m.still, m.first, ...m.over].map((src) => Object.assign(new Image(), { src }));
+      await Promise.all(m.kept.map((x) => x.decode().catch(() => {})));
+      return m;
+    });
+    MADE.set(key, one);
+    one.catch(() => MADE.delete(key));
+    if (MADE.size > 40) MADE.delete(MADE.keys().next().value);
+  }
+  return MADE.get(key);
+}
+async function others(p, mine) {
+  const left = t()
+    .tpl.map((_, i) => i)
+    .filter((i) => i != p.tpl);
+  await pause0(200);
+  const one = async () => {
+    while (left.length && mine == turn && S.step == 1) {
+      const n = left.shift(),
+        m = await made(p, n).catch(() => null);
+      if (m && mine == turn) {
+        S.small[n] = m.small;
+        layers();
+      }
+    }
+  };
+  one();
+  one();
+}
+// `plain`: while typing or dragging the change is shown at once, with no movement.
+async function refresh(plain) {
   if (!S.film) return;
   const mine = ++turn,
     p = project();
   const bk = JSON.stringify(p.bg),
     mk = JSON.stringify([p.music, p.music.kind == "scene" ? p.bg : 0, p.audios[0]]);
   if (bk != seeing) {
+    leaveBack();
     seeing = bk;
     S.back = null;
     S.backErr = null;
+    bgv.remove();
     bgv.removeAttribute("src");
     bgv.load?.();
     if (p.bg.kind != "still")
       ask("back", p)
         .then((r) => {
-          if (seeing == bk && r.video) {
+          if (seeing != bk || !r.video) return;
+          bgv.onloadeddata = bgv.onerror = () => {
+            if (seeing != bk || S.back) return;
             S.back = r.video;
-            bgv.src = u(S.back);
             layers();
             mount();
-          }
+          };
+          bgv.src = u(r.video);
         })
         .catch((e) => {
           if (seeing == bk) {
@@ -54,16 +97,122 @@ async function refresh() {
     sound();
   }
   try {
-    const m = await ask("menu", p);
+    // one at a time: of the changes that arrive meanwhile only the last is drawn
+    while (running && mine == turn) await running.catch(() => {});
     if (mine != turn) return;
+    const one = (running = made(p, p.tpl));
+    let m;
+    try {
+      m = await one;
+    } finally {
+      if (running == one) running = null;
+    }
+    if (mine < shown || bk != seeing) return; // (while typing, what is ready is shown even if more letters came)
+    shown = mine;
+    const was = plain === true ? null : pose();
     S.menu = m;
+    S.small[p.tpl] = m.small;
     S.error = null;
     layers();
+    if (was) glide(was);
+    backGone();
+    if (S.step == 1 && mine == turn) others(p, mine);
   } catch (e) {
     if (mine == turn) {
+      backGone();
       oops(e);
       draw();
     }
+  }
+}
+// From one look to the next: the title and the lit button travel to their new place, the rest dissolves. What leaves
+// waits in the background's box, which the drawing of the page does not touch.
+const PARTS = [".pn", ".hd", ".tx", ".sel"],
+  rectOf = (e) => {
+    const r = e.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2, size: Math.sqrt(r.width * r.height) || 1 };
+  };
+let gliding = [];
+function pose() {
+  const f = $("#big #fc");
+  if (!f?.firstChild || calm || S.step != 1) return null;
+  return {
+    ghost: f.cloneNode(true),
+    at: PARTS.map((k) => rectOf($(k, f))),
+    src: PARTS.map((k) => $(k, f).src),
+  };
+}
+function glide({ ghost, at, src }) {
+  const f = $("#big #fc"),
+    room = $("#big [data-bgv]"),
+    ease = "cubic-bezier(.2,.75,.2,1)";
+  if (!f?.firstChild || PARTS.every((k, i) => $(k, f).src == src[i])) return;
+  gliding.forEach((a) => a.cancel());
+  $$("#big .ghost").forEach((e) => e.remove());
+  f.closest(".tv").classList.remove("in");
+  ghost.removeAttribute("id");
+  ghost.className = "ghost";
+  $(".ray", ghost)?.remove();
+  room.append(ghost);
+  const way = (a, b) => `translate(${a.x - b.x}px,${a.y - b.y}px) scale(${a.size / b.size})`;
+  gliding = PARTS.flatMap((k, i) => {
+    const now = $(k, f),
+      old = $(k, ghost),
+      b = rectOf(now),
+      a = at[i];
+    if (now.src == src[i] && way(a, b) == way(b, b)) {
+      old.remove();
+      return [];
+    }
+    if (k == ".pn" || k == ".tx")
+      return [
+        now.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }),
+        old.animate([{ opacity: 1 }, { opacity: k == ".pn" ? 1 : 0, offset: 0.4 }, { opacity: 0 }], {
+          duration: 380,
+          fill: "forwards",
+        }),
+      ];
+    return [
+      now.animate(
+        [
+          { transform: way(a, b), opacity: 0 },
+          { opacity: 1, offset: 0.5 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 380, easing: ease },
+      ),
+      old.animate(
+        [
+          { transform: "none", opacity: 1 },
+          { opacity: 0, offset: 0.5 },
+          { transform: way(b, a), opacity: 0 },
+        ],
+        { duration: 380, easing: ease, fill: "forwards" },
+      ),
+    ];
+  });
+  Promise.allSettled(gliding.map((a) => a.finished)).then(() => ghost.remove());
+}
+// The background that was there stays until the new one can take its place.
+function leaveBack() {
+  const e = $("#big [data-bgv]"),
+    from = e && (S.back && bgv.isConnected && bgv.readyState > 1 ? bgv : $("#st"));
+  if (!e || calm || S.step != 1 || !(from.videoWidth || from.naturalWidth) || $(".oldback:not([data-off])", e)) return;
+  const c = Object.assign(document.createElement("canvas"), { width: 960, height: 540, className: "oldback" });
+  c.getContext("2d").drawImage(from, 0, 0, 960, 540);
+  e.prepend(c);
+}
+function backGone() {
+  for (const e of $$(".oldback:not([data-off])")) {
+    e.dataset.off = "";
+    e.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 450,
+      easing: "ease-in-out",
+      fill: "forwards",
+    }).finished.then(
+      () => e.remove(),
+      () => e.remove(),
+    );
   }
 }
 const bgv = document.createElement("video");

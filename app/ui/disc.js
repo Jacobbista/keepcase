@@ -165,7 +165,8 @@ function parts() {
 }
 let P = [],
   spin = 0,
-  seenAt = 0;
+  seenAt = 0,
+  drawn;
 const TAU = Math.PI * 2,
   R0 = 62,
   R1 = 143,
@@ -181,6 +182,14 @@ function platter() {
     a += w.share;
     return p;
   });
+  // (a disc that has just appeared is drawn at once: an empty frame would be seen as a flash)
+  const e = $("#plate");
+  if (e && e != drawn) {
+    cancelAnimationFrame(spin);
+    drawn = e;
+    seenAt = 0;
+    turnDisc(performance.now());
+  }
   if (!spin) {
     seenAt = 0;
     spin = requestAnimationFrame(turnDisc);
@@ -321,11 +330,11 @@ const legend = () => {
   return `<ul class="pcs">${[
     ["film", S.image ? m.imageL : m.film, L[0].size],
     ["extra", m.extra, x],
-    ["menu", "Menu", L.at(-1).size],
+    ["menu", t().mkey, L.at(-1).size],
   ]
     .filter((p) => p[0] == "film" || (!S.image && (S.step < 3 || p[0] != "extra" || S.extras.length)))
-    .map(([k, n, v]) => `<li><i style="--c:${COL[k]}"></i><span>${n}</span>${num(v)} GB</li>`)
+    .map(([k, n, v]) => `<li><i style="--c:${COL[k]}"></i><span>${n}</span>${num(v)} ${t().gb}</li>`)
     .join(
       "",
-    )}<li><i style="--c:#cdd5e8"></i><span class="soft">${S.step == 3 ? m.emptyL : m.freeL}</span><span class="soft" style="flex:none">${num(Math.max(0, capacity() - used()))} GB</span></li></ul>`;
+    )}<li><i style="--c:#cdd5e8"></i><span class="soft">${S.step == 3 ? m.emptyL : m.freeL}</span><span class="soft" style="flex:none">${num(Math.max(0, capacity() - used()))} ${t().gb}</span></li></ul>`;
 };

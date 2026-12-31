@@ -108,7 +108,7 @@ class Project:
             self.chapters = even(self.film["seconds"], self.limit)
         self.extras = [{"name": x["name"][:60] or "Extra", "info": files[x["id"]]["info"]}
                        for x in p["extras"][:MAX_EXTRAS]]
-        self.menu = {"lang": "en" if p["lang"] == "en" else "it", "tpl": int(p["tpl"]) % menus.STYLES, "font": p.get("font"), "title": p["title"][:80],
+        self.menu = {"lang": p["lang"] if p["lang"] in menus.TEXT else "en", "tpl": int(p["tpl"]) % menus.STYLES, "font": p.get("font"), "title": p["title"][:80],
                      "logo": files[p["logo"]]["path"] if p.get("logo") else None, "col": int(p.get("col") or 0),
                      "color": p["color"] if re.fullmatch(r"#[0-9a-fA-F]{6}", p.get("color") or "") else None,
                      "pages": {k: bool(p["pages"].get(k)) for k in ("chapters", "setup", "extra")}}

@@ -1,10 +1,19 @@
 // The disc tried on the screen, and the sound.
 // "Try it": the disc's own pages, buttons and links.
 const now = () => S.pages?.pages.find((p) => p.id == S.page);
+let PICTURES = [];
 async function loadPages() {
   S.pages = null;
   try {
-    S.pages = await ask("pages", project());
+    const r = await ask("pages", project());
+    // the pages and their lit buttons are read now, so that no press shows an empty frame
+    PICTURES = r.pages.flatMap((p) =>
+      [`/page/${r.stamp}-${p.id}`, ...p.buttons.map((b) => `/sel/${r.stamp}-${p.id}/${b.id}`)].map((x) =>
+        Object.assign(new Image(), { src: u(x) }),
+      ),
+    );
+    await Promise.all(PICTURES.map((x) => x.decode().catch(() => {})));
+    S.pages = r;
     S.page = "main";
     S.foc = now().buttons[0].id;
     S.pick = [1, 0];
@@ -25,7 +34,7 @@ const layer = () => {
   if (!p) return `${KASE}<div id="nt"><span class="busy wait">${ring}${t().making}</span></div>`;
   const at = S.pages.stamp + "-" + p.id,
     b = p.buttons.find((b) => b.id == S.foc);
-  return `${p.moving ? `<img alt="" src="${S.menu?.still || ""}"><div data-bgv></div>` : ""}${p.moving && S.menu ? face(S.menu) : `<img class="lay" alt="" src="${u("/page/" + at)}">`}<img class="sel" alt="" src="${u(`/sel/${at}/${b.id}`)}" style="${pc(b)}">${p.buttons.map((b) => `<button class="hot" type="button" tabindex="-1" data-b="${b.id}" aria-label="${esc(b.label)}" style="${pc(b)}"></button>`).join("")}`;
+  return `${p.moving ? `<img alt="" src="${S.menu?.still || ""}"><div data-bgv></div>` : ""}${p.moving && S.menu ? face(S.menu) : `<img class="lay" alt="" src="${u("/page/" + at)}">`}${p.buttons.map((x) => `<img class="sel ${x == b ? "" : "off"}" data-key="lit-${x.id}" alt="" src="${u(`/sel/${at}/${x.id}`)}" style="${pc(x)}">`).join("")}${p.buttons.map((b) => `<button class="hot" type="button" tabindex="-1" data-b="${b.id}" aria-label="${esc(b.label)}" style="${pc(b)}"></button>`).join("")}`;
 };
 let lastPage = "";
 function screen() {
@@ -69,11 +78,9 @@ function key(k) {
   const to = now().buttons.find((b) => b.id == S.foc)?.nav[k];
   if (to) {
     S.foc = to;
-    const e = $("#screen .sel"),
-      b = now().buttons.find((b) => b.id == to);
-    e.src = u(`/sel/${S.pages.stamp}-${S.page}/${to}`);
-    e.style.cssText = pc(b);
-    $("#say").textContent = b.label;
+    // (every button's lit picture is already there: only which one is seen changes)
+    $$("#screen .sel").forEach((e) => e.classList.toggle("off", e.dataset.key != "lit-" + to));
+    $("#say").textContent = now().buttons.find((b) => b.id == to).label;
   }
 }
 // Music
@@ -121,5 +128,5 @@ function sound() {
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const tryPage = () => {
   const m = t();
-  return `<div class="sofa wrap"><div><div class="hd2"><h1 tabindex="-1">${m.h3}</h1></div><div class="screen" id="screen" role="group" tabindex="0" aria-label="${m.h3}"><div class="tv">${layer()}</div></div><div class="sr" id="say" aria-live="polite"></div><div class="under" style="align-items:center;margin-bottom:0"><button class="btn" data-a="pause" ${moving() && !S.hold ? "" : "disabled"}>${lab(m.pause[+S.paused], ...m.pause)}</button><button class="btn" data-a="mute" ${music() ? "" : "disabled"}>${lab(m.mute[+S.mute], ...m.mute)}</button><p class="soft fn" style="margin-left:10px">${m.p3}</p></div></div><div class="remote"><i></i><button data-k="up" aria-label="${m.dirs[0]}">▲</button><i></i><button data-k="left" aria-label="${m.dirs[1]}">◀</button><button class="ok" data-k="ok">OK</button><button data-k="right" aria-label="${m.dirs[2]}">▶</button><i></i><button data-k="down" aria-label="${m.dirs[3]}">▼</button><i></i><button class="wide" data-k="menu">${m.mkey}</button></div></div>`;
+  return `<div class="sofa wrap"><div><div class="hd2"><h1 tabindex="-1">${m.h3}</h1>${tools()}</div><div class="screen" id="screen" role="group" tabindex="0" aria-label="${m.h3}"><div class="tv">${layer()}</div></div><div class="sr" id="say" aria-live="polite"></div><p class="soft fn how">${m.p3}</p></div><div class="remote"><i></i><button data-k="up" aria-label="${m.dirs[0]}">▲</button><i></i><button data-k="left" aria-label="${m.dirs[1]}">◀</button><button class="ok" data-k="ok">OK</button><button data-k="right" aria-label="${m.dirs[2]}">▶</button><i></i><button data-k="down" aria-label="${m.dirs[3]}">▼</button><i></i><button class="wide" data-k="menu">${m.mkey}</button></div></div>`;
 };

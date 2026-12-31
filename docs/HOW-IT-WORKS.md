@@ -20,7 +20,8 @@ It writes two files to `dist/`:
 | File | What it does |
 |---|---|
 | `app/ui/*.js`, `app/ui/style.css`, `app/ui/index.html` | the interface |
-| `app/ui/text.js` | every text of the interface, in English and Italian |
+| `app/ui/text-en.js` and the others | every text of the interface, one file for each language. The words on the disc’s menus are in `app/menus.py` |
+| `app/assets/sample.mkv` | the short film to try the program with |
 | `app/server.py` | connects the interface to the rest, keeps the projects, runs the long jobs |
 | `app/media.py` | reads the films, converts video, sound and subtitles |
 | `app/menus.py` | draws the menus, the same in the preview and on the disc |
@@ -40,7 +41,7 @@ It writes two files to `dist/`:
 4. The Burn page shows the burner, the disc and the expected time. Before writing, it asks for confirmation and says what is on the disc now.
 5. The film is converted and the disc image is made. The image is written with the burning service of Windows, then the disc is read back and compared with it.
 
-"Save to computer" stops after the image and saves it as an ISO file. An existing Blu-ray image can also be burned directly from the first page, without a project.
+"Create an ISO file" stops after the image and saves it where you choose. The project remembers where the file is and recognizes it by its size and pieces of its content. If nothing changed in the project, burning it skips the conversion. If the file was moved, the last page asks where it is now. An existing Blu-ray image can also be burned directly from the first page, without a project.
 
 If the PC goes to sleep during the conversion, the work goes on when it wakes. If it sleeps while the disc is being written, the disc may be ruined.
 
@@ -71,7 +72,7 @@ In `app/tests` there are tools to use by hand:
 ## Limits and what is missing
 
 - A quick test disc (5 minutes), written on a 25 GB BD-RE with an ASUS SBW-06D5H-U, has played on a PlayStation 5. No other player has been tried. A full-length film has not been tried yet.
-- TV series, several discs, DVD and 4K are not supported.
+- TV series, several discs, DVD and 4K are not supported yet.
 - Films are fitted to 25 GB, even when the disc is larger.
 - Music, animation and moving backgrounds are only on the main menu page. The other pages are still and silent.
 - At most 8 extras, and 36 combinations of audio and subtitles.

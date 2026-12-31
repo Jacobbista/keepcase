@@ -197,6 +197,14 @@ def stay_awake(on):
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | (0x00000001 if on else 0))
 
 
+def show(path):
+    """Opens the folder of a file, with the file selected."""
+    if WIN and os.name == "nt":
+        subprocess.Popen(f'explorer.exe /select,"{path}"')
+    else:
+        subprocess.Popen(["xdg-open", str(Path(path).parent)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def data_folder(name):
     base = os.environ.get("LOCALAPPDATA") if WIN else os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")
     return Path(base) / name

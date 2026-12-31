@@ -15,13 +15,35 @@ TEXT = {
            "next": "Avanti", "prev": "Indietro", "track": "Traccia"},
     "en": {"play": "Play film", "chapters": "Chapters", "setup": "Audio and subtitles", "extra": "Extras",
            "audio": "Audio", "subs": "Subtitles", "off": "Off", "back": "Back to menu", "chapter": "Chapter",
-           "next": "Next", "prev": "Previous", "track": "Track"}}
-NAMES = {"ita": ("Italiano", "Italian"), "eng": ("Inglese", "English"), "fre": ("Francese", "French"),
-         "fra": ("Francese", "French"), "ger": ("Tedesco", "German"), "deu": ("Tedesco", "German"),
-         "spa": ("Spagnolo", "Spanish"), "jpn": ("Giapponese", "Japanese"), "por": ("Portoghese", "Portuguese"),
-         "rus": ("Russo", "Russian"), "chi": ("Cinese", "Chinese"), "zho": ("Cinese", "Chinese"),
-         "kor": ("Coreano", "Korean"), "dut": ("Olandese", "Dutch"), "nld": ("Olandese", "Dutch"),
-         "pol": ("Polacco", "Polish"), "swe": ("Svedese", "Swedish"), "dan": ("Danese", "Danish")}
+           "next": "Next", "prev": "Previous", "track": "Track"},
+    "es": {"play": "Ver la película", "chapters": "Capítulos", "setup": "Audio y subtítulos", "extra": "Extras",
+           "audio": "Audio", "subs": "Subtítulos", "off": "Ninguno", "back": "Volver al menú", "chapter": "Capítulo",
+           "next": "Siguiente", "prev": "Anterior", "track": "Pista"},
+    "fr": {"play": "Lire le film", "chapters": "Chapitres", "setup": "Audio et sous-titres", "extra": "Bonus",
+           "audio": "Audio", "subs": "Sous-titres", "off": "Aucun", "back": "Retour au menu", "chapter": "Chapitre",
+           "next": "Suivant", "prev": "Précédent", "track": "Piste"},
+    "de": {"play": "Film starten", "chapters": "Kapitel", "setup": "Ton und Untertitel", "extra": "Extras",
+           "audio": "Ton", "subs": "Untertitel", "off": "Aus", "back": "Zurück zum Menü", "chapter": "Kapitel",
+           "next": "Weiter", "prev": "Zurück", "track": "Spur"},
+    "pt": {"play": "Ver o filme", "chapters": "Capítulos", "setup": "Áudio e legendas", "extra": "Extras",
+           "audio": "Áudio", "subs": "Legendas", "off": "Nenhuma", "back": "Voltar ao menu", "chapter": "Capítulo",
+           "next": "Próximo", "prev": "Anterior", "track": "Faixa"}}
+# the names of the tracks' languages, in the order of TEXT
+NAMES = {"ita": ("Italiano", "Italian", "Italiano", "Italien", "Italienisch", "Italiano"),
+         "eng": ("Inglese", "English", "Inglés", "Anglais", "Englisch", "Inglês"),
+         "fre": ("Francese", "French", "Francés", "Français", "Französisch", "Francês"),
+         "ger": ("Tedesco", "German", "Alemán", "Allemand", "Deutsch", "Alemão"),
+         "spa": ("Spagnolo", "Spanish", "Español", "Espagnol", "Spanisch", "Espanhol"),
+         "jpn": ("Giapponese", "Japanese", "Japonés", "Japonais", "Japanisch", "Japonês"),
+         "por": ("Portoghese", "Portuguese", "Portugués", "Portugais", "Portugiesisch", "Português"),
+         "rus": ("Russo", "Russian", "Ruso", "Russe", "Russisch", "Russo"),
+         "chi": ("Cinese", "Chinese", "Chino", "Chinois", "Chinesisch", "Chinês"),
+         "kor": ("Coreano", "Korean", "Coreano", "Coréen", "Koreanisch", "Coreano"),
+         "dut": ("Olandese", "Dutch", "Neerlandés", "Néerlandais", "Niederländisch", "Holandês"),
+         "pol": ("Polacco", "Polish", "Polaco", "Polonais", "Polnisch", "Polonês"),
+         "swe": ("Svedese", "Swedish", "Sueco", "Suédois", "Schwedisch", "Sueco"),
+         "dan": ("Danese", "Danish", "Danés", "Danois", "Dänisch", "Dinamarquês")}
+NAMES |= {other: NAMES[code] for other, code in (("fra", "fre"), ("deu", "ger"), ("zho", "chi"), ("nld", "dut"))}
 
 
 def font(name, size, weight=400):
@@ -412,15 +434,19 @@ def ray(page, k):
     return out
 
 
-KIND = {"it": {"forced": "solo parti straniere", "sdh": "per non udenti", "comment": "commento", "described": "descrizione per non vedenti"},
-        "en": {"forced": "foreign parts only", "sdh": "for the hard of hearing", "comment": "commentary", "described": "audio description"}}
+KIND = {"it": {"forced": "solo parti straniere", "sdh": "per non udenti", "comment": "commento", "described": "descrizione per non vedenti", "full": "completi"},
+        "en": {"forced": "foreign parts only", "sdh": "for the hard of hearing", "comment": "commentary", "described": "audio description", "full": "full"},
+        "es": {"forced": "solo partes extranjeras", "sdh": "para sordos", "comment": "comentario", "described": "audiodescripción", "full": "completos"},
+        "fr": {"forced": "passages étrangers seulement", "sdh": "pour malentendants", "comment": "commentaire", "described": "audiodescription", "full": "complets"},
+        "de": {"forced": "nur fremdsprachige Teile", "sdh": "für Hörgeschädigte", "comment": "Kommentar", "described": "Audiodeskription", "full": "vollständig"},
+        "pt": {"forced": "só partes estrangeiras", "sdh": "para surdos", "comment": "comentário", "described": "audiodescrição", "full": "completas"}}
 SOUND = {1: "mono", 2: "stereo", 6: "5.1", 7: "6.1", 8: "7.1"}
 
 
 def track_names(tracks, lang):
     """What each track is called: its language, and what sets it apart from the others of that language."""
-    t = TEXT[lang]
-    base = [NAMES.get(x["lang"], (None, None))[lang == "en"] or f"{t['track']} {i}" for i, x in enumerate(tracks, 1)]
+    t, at = TEXT[lang], list(TEXT).index(lang)
+    base = [x["lang"] in NAMES and NAMES[x["lang"]][at] or f"{t['track']} {i}" for i, x in enumerate(tracks, 1)]
     out = []
     for i, x in enumerate(tracks):
         alike = [j for j, b in enumerate(base) if b == base[i]]
@@ -432,7 +458,7 @@ def track_names(tracks, lang):
             if x.get("ch") and len({tracks[j].get("ch") for j in alike}) > 1:
                 extra.append(SOUND.get(x["ch"], str(x["ch"])))
             if not extra and any(tracks[j].get("use") for j in alike) and x.get("how"):
-                extra.append("completi" if lang == "it" else "full")
+                extra.append(KIND[lang]["full"])
         out.append(base[i] + (f" ({', '.join(extra)})" if extra else ""))
     return [f"{x}, {out[:i + 1].count(x)}" if out.count(x) > 1 else x for i, x in enumerate(out)]
 

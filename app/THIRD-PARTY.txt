@@ -7,7 +7,7 @@ Licence text: licenses/Keepcase.txt in the program folder, LICENSE in the source
 The mark of jacobbista (app/assets/author.svg) is not under that licence: all rights reserved.
 If you publish a changed version, take it out.
 
-The program also contains the work of other people, listed here. Thank you to all of them.
+The program also contains the work of other people, listed here.
 Paths are those of the installed program. Each part keeps its own licence.
 
 
@@ -81,8 +81,8 @@ FFmpeg itself is this exact version:
   https://github.com/FFmpeg/FFmpeg/commit/74e4393595
   https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
 The build options and the versions of most libraries inside it are in licenses/ffmpeg-README.txt.
-Where those libraries come from:
 
+Libraries inside FFmpeg
   AMF headers     https://github.com/GPUOpen-LibrariesAndSDKs/AMF
   aom             https://aomedia.googlesource.com/aom
   AviSynth+       https://github.com/AviSynth/AviSynthPlus
@@ -213,6 +213,7 @@ MOVING BACKGROUNDS
 
 The five clips in app/assets/atm (soft lights, film reel, smoke, rain, snow) were drawn by code
 written for Keepcase. They contain no footage or pictures by others.
+The sample film (app/assets/sample.mkv) is made of four of them and of the Chopin recording above.
 
 
 ------------------------------------------------------------------------------

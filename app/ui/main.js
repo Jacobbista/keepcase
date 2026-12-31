@@ -129,15 +129,6 @@ document.addEventListener("click", async (e) => {
     plan();
     return $("main h1").focus();
   }
-  if (a == "lang") {
-    S.lang = S.lang == "it" ? "en" : "it";
-    ask("prefs", { lang: S.lang }).catch(() => {});
-    draw();
-    foc();
-    if (S.step == 1) refresh();
-    if (S.step == 2) loadPages();
-    return;
-  }
   S.undo = null;
   if (a.startsWith("speak-")) {
     S.lang = a.slice(6);
@@ -150,26 +141,38 @@ document.addEventListener("click", async (e) => {
     S.home = "about";
     return go(1, () => $("main h1")?.focus());
   }
+  if (a == "licences") return licences();
+  if (a == "web") return ask("visit", { url: d.dataset.url }).catch(oops);
   if (a == "news") return news(true);
   if (a == "renew") return renew();
   if (a == "later") {
-    S.news.later = true;
-    return draw();
+    newsOpen(false);
+    return $(".dot")?.focus();
   }
   if (a.startsWith("to-")) return ask("visit", { to: a.slice(3) }).catch(oops);
   if (a == "new") {
     S.home = false;
     return go(1, () => $("main h1")?.focus({ preventScroll: true }));
   }
+  if (a == "sample")
+    return film(async () => {
+      S.from = "sample";
+      phase("read");
+      return { ...(await ask("sample")), stem: t().sampleT };
+    });
+  if (a == "news-open") return newsOpen(!S.news.open);
+  if (a == "folder") return lookDisc({ show: true });
+  if (a == "refind") {
+    const r = await ask("pick", { kind: "iso", title: t().pickI }).catch(oops);
+    return r?.all && lookDisc({ chosen: r.all[0] });
+  }
   if (a == "image") return openImage(() => choose("iso"));
   if (a.startsWith("open-")) return openProject(a.slice(5));
   if (a.startsWith("forget-")) {
     const id = a.slice(7);
-    if (S.leaving != id) {
-      S.leaving = id;
-      return draw();
-    }
-    S.leaving = "";
+    const [, title, text, yes, no] = t().forget,
+      p = S.projects.find((x) => x.id == id);
+    if (!(await sure({ title: title(esc(p?.title || "Film")), text, yes, no }))) return;
     await ask("forget", { id }).catch(oops);
     return projects();
   }
@@ -242,6 +245,8 @@ document.addEventListener("click", async (e) => {
   if (/^col/.test(a)) {
     S.col = +a[3];
     S.cust = null;
+    draw();
+    foc();
     return refresh();
   }
   if (/^tpl/.test(a)) S.tpl = +a[3];
@@ -273,8 +278,11 @@ document.addEventListener("click", async (e) => {
   if (a == "yes") return start("burn");
   if (a == "iso") return start(a);
   if (a == "stop") {
-    d.disabled = true;
-    return ask("cancel");
+    const [title, text, yes, no] = t().stopQ;
+    if (!(await sure({ title, text, yes, no })) || !busy() || writingNow()) return;
+    S.stopping = true;
+    draw();
+    return ask("cancel").catch(oops);
   }
   if (a == "reburn" || a == "whole") {
     if (a == "whole") {
@@ -327,17 +335,25 @@ document.addEventListener("input", (e) => {
     $("#mv").textContent = hms(x.value);
     x.setAttribute("aria-valuetext", hms(x.value));
     $$("[data-a^=sc]").forEach((b) => b.setAttribute("aria-pressed", false));
-    soon(500);
+    soon(150);
   }
   if (x.id == "cc") {
     S.cust = x.value;
-    soon(200);
+    soon();
   }
 });
 document.addEventListener("change", (e) => {
   const x = e.target,
     d = x.dataset;
   if (x.id == "cc") hold("");
+  if (x.id == "la") {
+    S.lang = x.value;
+    ask("prefs", { lang: S.lang }).catch(() => {});
+    draw();
+    if (S.step == 1) refresh();
+    if (S.step == 2) loadPages();
+    return;
+  }
   if (d.c) {
     S.on[d.c] = x.checked;
     refresh();
@@ -383,6 +399,12 @@ document.addEventListener("keydown", (e) => {
 });
 addEventListener("beforeunload", (e) => {
   if (busy()) e.preventDefault();
+});
+document.addEventListener("pointerdown", (e) => {
+  if (S.news?.open && !e.target.closest("#upd")) newsOpen(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key == "Escape" && S.news?.open) newsOpen(false);
 });
 addEventListener("pagehide", () => navigator.sendBeacon(u("/api/bye")));
 // What is being made is kept by the program: a page loaded again, or the program opened another day, goes on from there.
@@ -439,7 +461,10 @@ function restore(r) {
       r = await ask("kept");
     S.version = p.version;
     if (p.lang) S.lang = p.lang;
-    else S.home = "lang";
+    else {
+      S.home = "lang";
+      S.lang = LANGS.find((l) => l == navigator.language.slice(0, 2)) || "en";
+    }
     if (j.image && j.stage != "idle") {
       Object.assign(S, { image: j.image, home: false, step: 3, job: j });
       start0(3);

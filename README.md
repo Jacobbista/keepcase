@@ -19,6 +19,8 @@ Drop in a film and the menu is ready. Change what you like, try it with the remo
 
 Chapters, audio tracks and subtitles come from your file. You can add extra videos, moving backgrounds, music and your own pictures. Discs are 1080p. No burner? Save an ISO.
 
+To look around first, open the sample film on the first page. In English, Italian, Spanish, French, German and Portuguese.
+
 ## Install
 
 Get the installer or the `-windows.zip` from [Releases](https://github.com/Jacobbista/keepcase/releases/latest). Windows 10 or 11, 64-bit, with about 50 GB free for a full film.
@@ -27,7 +29,7 @@ The program is not signed, so Windows may show a warning: choose **More info**, 
 
 > [!NOTE]
 > Keepcase is in beta. Use a rewritable disc (BD-RE) and **Quick test** the first time: it burns only 5 minutes.
-> A quick test disc (25 GB BD-RE, ASUS SBW-06D5H-U burner) has played on a PlayStation 5. A full-length film has not been tried yet. TV series, DVD, 4K and copy-protected discs are not supported.
+> A quick test disc (25 GB BD-RE, ASUS SBW-06D5H-U burner) has played on a PlayStation 5. A full-length film has not been tried yet. TV series, DVD and 4K are not supported yet. Copy-protected discs cannot be used.
 
 ## Build
 
