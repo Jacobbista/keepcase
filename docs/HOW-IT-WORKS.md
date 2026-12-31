@@ -73,7 +73,7 @@ In `app/tests` there are tools to use by hand:
 
 - A quick test disc (5 minutes), written on a 25 GB BD-RE with an ASUS SBW-06D5H-U, has played on a PlayStation 5. No other player has been tried. A full-length film has not been tried yet.
 - TV series, several discs, DVD and 4K are not supported yet.
-- Films are fitted to 25 GB, even when the disc is larger.
+- Films are always made to fit a 25 GB disc. On a 50 GB disc the extra space stays empty. 50 GB discs have not been tried yet.
 - Music, animation and moving backgrounds are only on the main menu page. The other pages are still and silent.
 - At most 8 extras, and 36 combinations of audio and subtitles.
 - The program is not signed, so Windows shows a warning.
