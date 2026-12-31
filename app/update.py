@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import subprocess
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -26,8 +27,13 @@ def number(version):
 
 def look(version):
     """The newer version there is, or None. `url` is missing when it has to be downloaded whole."""
-    with urllib.request.urlopen(urllib.request.Request(LATEST, headers={"User-Agent": "Keepcase"}), timeout=10) as r:
-        last = json.load(r)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(LATEST, headers={"User-Agent": "Keepcase"}), timeout=10) as r:
+            last = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:                           # (only pre-releases so far)
+            return None
+        raise
     if number(last["tag_name"]) <= number(version):
         return None
     found = {"version": last["tag_name"].lstrip("v")}
